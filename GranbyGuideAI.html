@@ -1,0 +1,725 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GranbyGuideAI</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f3f5f9;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.chat-container {
+    width: 100%;
+    max-width: 950px;
+    height: 95vh;
+    background: white;
+    display: flex;
+    flex-direction: column;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 5px 25px rgba(0,0,0,0.12);
+}
+
+/* HEADER */
+
+.header {
+    background: #123b68;
+    color: white;
+    padding: 18px 22px;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.logo {
+    width: 48px;
+    height: 48px;
+    background: white;
+    color: #123b68;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 15px;
+}
+
+.header-info h2 {
+    font-size: 19px;
+    margin-bottom: 5px;
+}
+
+.header-info p {
+    font-size: 12px;
+    color: #d9e8f7;
+}
+
+.status {
+    font-size: 12px;
+    margin-left: auto;
+    color: #b8f5c5;
+}
+
+/* CHAT AREA */
+
+.chat-area {
+    flex: 1;
+    padding: 25px;
+    overflow-y: auto;
+    background: #f7f8fb;
+}
+
+.message {
+    display: flex;
+    margin-bottom: 20px;
+    gap: 10px;
+    align-items: flex-end;
+}
+
+.message.user {
+    justify-content: flex-end;
+}
+
+.avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #123b68;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: bold;
+    flex-shrink: 0;
+}
+
+.user .avatar {
+    background: #dce8f5;
+    color: #123b68;
+    order: 2;
+}
+
+.bubble {
+    max-width: 75%;
+    padding: 14px 17px;
+    border-radius: 15px;
+    background: white;
+    color: #263445;
+    line-height: 1.6;
+    font-size: 14px;
+    box-shadow: 0 2px 7px rgba(0,0,0,0.05);
+    overflow-wrap: anywhere;
+}
+
+.user .bubble {
+    background: #123b68;
+    color: white;
+    border-radius: 15px 15px 3px 15px;
+}
+
+.bot .bubble {
+    border-radius: 15px 15px 15px 3px;
+}
+
+.bubble strong {
+    color: #123b68;
+}
+
+.user .bubble strong {
+    color: white;
+}
+
+.bubble ul, .bubble ol {
+    padding-left: 22px;
+    margin: 8px 0;
+}
+
+.bubble p {
+    margin-bottom: 8px;
+}
+
+.bubble p:last-child {
+    margin-bottom: 0;
+}
+
+/* SUGGESTIONS */
+
+.suggestions {
+    padding: 10px 20px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    background: white;
+    border-top: 1px solid #eee;
+}
+
+.suggestions button {
+    border: 1px solid #cbd8e8;
+    background: white;
+    color: #123b68;
+    border-radius: 20px;
+    padding: 8px 13px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.suggestions button:hover {
+    background: #eaf1f9;
+}
+
+/* INPUT */
+
+.input-area {
+    padding: 15px 20px;
+    display: flex;
+    gap: 10px;
+    border-top: 1px solid #eee;
+    background: white;
+}
+
+.input-area input {
+    flex: 1;
+    padding: 14px 17px;
+    border: 1px solid #ccd4df;
+    border-radius: 25px;
+    outline: none;
+    font-size: 14px;
+}
+
+.input-area input:focus {
+    border-color: #123b68;
+}
+
+.send-btn {
+    background: #123b68;
+    color: white;
+    border: none;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.send-btn:hover {
+    background: #20558e;
+}
+
+.send-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.typing {
+    font-size: 13px;
+    color: #777;
+    padding: 5px 45px 12px;
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+    body {
+        align-items: stretch;
+    }
+
+    .chat-container {
+        height: 100vh;
+        border-radius: 0;
+    }
+
+    .chat-area {
+        padding: 16px 12px;
+    }
+
+    .bubble {
+        max-width: 85%;
+        font-size: 13px;
+    }
+
+    .header {
+        padding: 14px;
+    }
+
+    .suggestions {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+    }
+
+    .suggestions button {
+        white-space: nowrap;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="chat-container">
+
+    <!-- HEADER -->
+    <div class="header">
+        <div class="logo">GCST</div>
+
+        <div class="header-info">
+            <h2>GranbyGuideAI</h2>
+            <p>Your Smart AI Guide to GCST</p>
+        </div>
+
+        <div class="status">● Online</div>
+    </div>
+
+    <!-- CHAT MESSAGES -->
+    <div class="chat-area" id="chatArea">
+
+        <div class="message bot">
+            <div class="avatar">AI</div>
+            <div class="bubble">
+                <p><strong>Hello! Welcome to GranbyGuideAI!</strong></p>
+
+                <p>Your Smart AI Guide to Granby Colleges of Science and Technology.</p>
+
+                <p>I can help you with:</p>
+
+                <ul>
+                    <li>School History and Background</li>
+                    <li>Academic Programs and Courses</li>
+                    <li>Enrollment Requirements</li>
+                    <li>Tuition Fees and Installment Payments</li>
+                    <li>Campus Locations and Annex B</li>
+                    <li>Nearby Landmarks and Schools</li>
+                    <li>School Facilities and Student Services</li>
+                </ul>
+
+                <p>How can I assist you today?</p>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="typing" id="typing" style="display:none;">
+        GranbyGuideAI is typing...
+    </div>
+
+    <!-- SUGGESTED QUESTIONS -->
+    <div class="suggestions">
+        <button onclick="sendSuggestion('What courses does GCST offer?')">
+            Offered Programs
+        </button>
+
+        <button onclick="sendSuggestion('What are the enrollment requirements?')">
+            Enrollment
+        </button>
+
+        <button onclick="sendSuggestion('Can I pay my tuition through installments?')">
+            Tuition
+        </button>
+
+        <button onclick="sendSuggestion('Where is Annex B?')">
+            Campus Location
+        </button>
+    </div>
+
+    <!-- INPUT -->
+    <div class="input-area">
+        <input
+            type="text"
+            id="userInput"
+            placeholder="Ask something about GCST..."
+            autocomplete="off"
+        >
+
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+            ➤
+        </button>
+    </div>
+
+</div>
+
+<script>
+
+// =====================================
+// GRANBYGUIDEAI CHATBOT
+// =====================================
+
+const chatArea = document.getElementById("chatArea");
+const userInput = document.getElementById("userInput");
+const typing = document.getElementById("typing");
+const sendBtn = document.getElementById("sendBtn");
+
+function addMessage(message, sender) {
+
+    const messageDiv = document.createElement("div");
+    messageDiv.className = "message " + sender;
+
+    const avatar = document.createElement("div");
+    avatar.className = "avatar";
+    avatar.textContent = sender === "bot" ? "AI" : "YOU";
+
+    const bubble = document.createElement("div");
+    bubble.className = "bubble";
+
+    // Only chatbot-generated HTML is rendered here.
+    // User messages are always displayed as plain text.
+    if (sender === "bot") {
+        bubble.innerHTML = message;
+    } else {
+        bubble.textContent = message;
+    }
+
+    messageDiv.appendChild(avatar);
+    messageDiv.appendChild(bubble);
+
+    chatArea.appendChild(messageDiv);
+
+    chatArea.scrollTop = chatArea.scrollHeight;
+}
+
+
+// =====================================
+// CHATBOT RESPONSES
+// =====================================
+
+function getBotResponse(question) {
+
+    const q = question.toLowerCase().trim();
+
+    // GREETINGS
+
+    if (/^(hi|hello|hey|good morning|good afternoon|good evening|good day|kumusta|musta)[!. ]*$/.test(q)) {
+        return `
+            <p>Hello! Welcome to <strong>GranbyGuideAI!</strong></p>
+            <p>How can I help you with Granby Colleges of Science and Technology today?</p>
+            <p>You can ask me about enrollment, programs, tuition, campus locations, and other GCST-related concerns.</p>
+        `;
+    }
+
+    // SCHOOL HISTORY
+
+    if (
+        q.includes("history") ||
+        q.includes("background") ||
+        q.includes("founder") ||
+        q.includes("established") ||
+        q.includes("founding") ||
+        q.includes("when was granby")
+    ) {
+        return `
+            <p><strong>History of Granby Colleges of Science and Technology</strong></p>
+            <p>I can provide information about GCST's origin, founder, development, and educational background.</p>
+            <p>However, I don't currently have a complete verified historical record, including the confirmed founding date and full institutional timeline.</p>
+            <p>For official historical information, please refer to GCST's official publications or school administration.</p>
+        `;
+    }
+
+    // ACADEMIC PROGRAMS
+
+    if (
+        q.includes("program") ||
+        q.includes("course") ||
+        q.includes("offered") ||
+        q.includes("strand") ||
+        q.includes("bsit") ||
+        q.includes("information technology") ||
+        q.includes("degree")
+    ) {
+        return `
+            <p><strong>Academic Programs of GCST</strong></p>
+            <p>GranbyGuideAI can assist you with information about the educational programs offered by GCST.</p>
+            <p>For the complete and updated list of available courses, strands, and degree programs, please check the school's official program list or contact the Registrar's Office.</p>
+            <p>I don't want to provide an outdated or unverified list of programs.</p>
+        `;
+    }
+
+    // ENROLLMENT
+
+    if (
+        q.includes("enroll") ||
+        q.includes("enrollment") ||
+        q.includes("requirements") ||
+        q.includes("form 138") ||
+        q.includes("freshmen") ||
+        q.includes("transferee") ||
+        q.includes("documents")
+    ) {
+        return `
+            <p><strong>Enrollment Requirements and Procedures</strong></p>
+
+            <p>Based on the enrollment arrangement provided:</p>
+
+            <ol>
+                <li>Pay the required enrollment fee.</li>
+                <li>Submit all required enrollment documents.</li>
+            </ol>
+
+            <p>Your enrollment is subject to the school's applicable verification or confirmation procedures.</p>
+
+            <p>Requirements may depend on your educational level and program.</p>
+
+            <p>For the exact document checklist, enrollment fee, and submission location, please contact the Registrar's Office.</p>
+        `;
+    }
+
+    // TUITION AND INSTALLMENT
+
+    if (
+        q.includes("tuition") ||
+        q.includes("installment") ||
+        q.includes("payment") ||
+        q.includes("pay") ||
+        q.includes("exam fee") ||
+        q.includes("balance") ||
+        q.includes("accounting")
+    ) {
+        return `
+            <p><strong>Tuition Fees and Payment Arrangements</strong></p>
+
+            <p>GCST allows students to pay tuition through installments.</p>
+
+            <p>Payments are arranged around examination periods. Students should follow the applicable school payment schedule.</p>
+
+            <p>For exact tuition amounts, payment deadlines, and remaining balances, please contact the Accounting Office.</p>
+        `;
+    }
+
+    // PROMISSORY NOTE
+
+    if (
+        q.includes("promissory") ||
+        q.includes("pn") ||
+        q.includes("remaining balance") ||
+        q.includes("unpaid")
+    ) {
+        return `
+            <p><strong>Promissory Note (PN)</strong></p>
+
+            <p>If a student still has an outstanding balance after one semester, they may need to submit a promissory note to arrange further payment, subject to school policy and approval.</p>
+
+            <p>A promissory note is a written commitment to settle an unpaid balance under an agreed arrangement.</p>
+
+            <p>For the exact procedure and requirements, please contact the Accounting Office.</p>
+        `;
+    }
+
+    // ANNEX B AND SHS
+
+    if (
+        q.includes("annex b") ||
+        q.includes("shs") ||
+        q.includes("senior high") ||
+        q.includes("senior high school")
+    ) {
+        return `
+            <p><strong>SHS Department – Annex B</strong></p>
+
+            <p>The SHS Department is located at <strong>Annex B, directly across the road from the Main Campus.</strong></p>
+
+            <p>If you are commuting by bus, get off near the Main Campus and look across the road.</p>
+
+            <p>Look for the tarpaulin labeled <strong>"SHS DEPARTMENT"</strong> with an arrow pointing toward Annex B.</p>
+        `;
+    }
+
+    // MAIN CAMPUS
+
+    if (
+        q.includes("main campus") ||
+        q.includes("address") ||
+        q.includes("where is granby") ||
+        q.includes("location") ||
+        q.includes("directions")
+    ) {
+        return `
+            <p><strong>GCST Main Campus</strong></p>
+
+            <p>A previously referenced address for GCST is:</p>
+
+            <p>265-A Ibayo Silangan, Naic, Cavite 4110, Philippines.</p>
+
+            <p>Please verify the current official address before traveling.</p>
+
+            <p>Are you looking for the Main Campus or the SHS Department at Annex B?</p>
+        `;
+    }
+
+    // NEARBY LANDMARKS
+
+    if (
+        q.includes("landmark") ||
+        q.includes("nearby") ||
+        q.includes("near granby") ||
+        q.includes("nearby school") ||
+        q.includes("school near") ||
+        q.includes("terminal")
+    ) {
+        return `
+            <p><strong>Nearby Landmarks and Schools</strong></p>
+
+            <p>I can help you identify the correct GCST location using nearby schools, landmarks, roads, and transportation points.</p>
+
+            <p>However, I only provide specific directions when the location and route have been verified.</p>
+
+            <p>What landmark or establishment can you currently see?</p>
+        `;
+    }
+
+    // FACILITIES
+
+    if (
+        q.includes("library") ||
+        q.includes("laboratory") ||
+        q.includes("facilities") ||
+        q.includes("classroom") ||
+        q.includes("computer lab")
+    ) {
+        return `
+            <p><strong>GCST Facilities</strong></p>
+            <p>I can help you find information about school facilities, laboratories, classrooms, and the library.</p>
+            <p>For specific room locations and facility availability, please ask the school's information desk or the appropriate department.</p>
+        `;
+    }
+
+    // REGISTRAR
+
+    if (
+        q.includes("registrar") ||
+        q.includes("school records") ||
+        q.includes("transcript") ||
+        q.includes("tor") ||
+        q.includes("good moral")
+    ) {
+        return `
+            <p><strong>Registrar's Office</strong></p>
+            <p>The Registrar's Office is the appropriate office for concerns involving enrollment documents, student records, transfer credentials, and academic records.</p>
+            <p>Please contact the office for its current schedule and specific procedures.</p>
+        `;
+    }
+
+    // ACCOUNTING
+
+    if (
+        q.includes("accounting") ||
+        q.includes("receipt") ||
+        q.includes("school fees")
+    ) {
+        return `
+            <p><strong>Accounting Office</strong></p>
+            <p>For tuition fees, payment arrangements, receipts, and outstanding balances, please coordinate with the Accounting Office.</p>
+            <p>Exact payment information must be confirmed by the school.</p>
+        `;
+    }
+
+    // SCHOOL-RELATED BUT NOT YET COVERED
+
+    if (
+        q.includes("granby") ||
+        q.includes("gcst") ||
+        q.includes("school") ||
+        q.includes("student") ||
+        q.includes("department") ||
+        q.includes("college")
+    ) {
+        return `
+            <p>Thank you for your question about GCST!</p>
+            <p>I don't have verified information about that specific concern yet.</p>
+            <p>To avoid giving you incorrect details, please contact the appropriate GCST office for confirmation.</p>
+            <p>You may also ask me about enrollment, academic programs, tuition payments, campus locations, and school facilities.</p>
+        `;
+    }
+
+    // UNRELATED QUESTIONS
+
+    return `
+        <p>Sorry! I'm specifically designed to answer school-related questions about <strong>Granby Colleges of Science and Technology (GCST)</strong> only.</p>
+
+        <p>I can help you with:</p>
+
+        <ul>
+            <li>Enrollment and requirements</li>
+            <li>Academic programs</li>
+            <li>Tuition and payments</li>
+            <li>Campus locations</li>
+            <li>School facilities</li>
+            <li>Other GCST-related concerns</li>
+        </ul>
+
+        <p>Is there anything about Granby you'd like to know?</p>
+    `;
+}
+
+
+// =====================================
+// SEND MESSAGE
+// =====================================
+
+function sendMessage() {
+
+    const message = userInput.value.trim();
+
+    if (message === "") {
+        return;
+    }
+
+    addMessage(message, "user");
+
+    userInput.value = "";
+    sendBtn.disabled = true;
+    typing.style.display = "block";
+
+    // Simulated response delay
+    setTimeout(function() {
+
+        const response = getBotResponse(message);
+
+        typing.style.display = "none";
+
+        addMessage(response, "bot");
+
+        sendBtn.disabled = false;
+        userInput.focus();
+
+    }, 700);
+}
+
+
+// =====================================
+// SUGGESTION BUTTONS
+// =====================================
+
+function sendSuggestion(question) {
+    userInput.value = question;
+    sendMessage();
+}
+
+
+// =====================================
+// ENTER KEY
+// =====================================
+
+userInput.addEventListener("keydown", function(event) {
+
+    if (event.key === "Enter") {
+        sendMessage();
+    }
+
+});
+
+</script>
+
+</body>
+</html>
